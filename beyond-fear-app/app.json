@@ -11,9 +11,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#623BBB",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -35,6 +34,6 @@
       "expo-notifications"
     ],
     "scheme": "beyondfear",
-    "backgroundColor": "#FBF8FA"
+    "backgroundColor": "#FCFAFF"
   }
 }

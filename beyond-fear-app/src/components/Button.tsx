@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { colors, radius, space, tapHeight } from '@/theme';
 import { AppText } from './AppText';
+import { Icon, type IconName } from './Icon';
 
 const variants = {
   primary: { background: 'primary', label: 'onPrimary', border: 'primary' },
@@ -12,12 +13,13 @@ type Props = {
   label: string;
   onPress: () => void;
   variant?: keyof typeof variants;
+  icon?: IconName;
   disabled?: boolean;
   /** Shows a spinner and blocks a second tap. */
   busy?: boolean;
 };
 
-export function Button({ label, onPress, variant = 'primary', disabled = false, busy = false }: Props) {
+export function Button({ label, onPress, variant = 'primary', icon, disabled = false, busy = false }: Props) {
   const look = variants[variant];
   const blocked = disabled || busy;
   return (
@@ -33,8 +35,8 @@ export function Button({ label, onPress, variant = 'primary', disabled = false, 
         blocked && styles.blocked,
       ]}
     >
-      {busy ? <ActivityIndicator color={colors[look.label]} /> : null}
-      <AppText variant="label" color={look.label} style={styles.label}>
+      {busy ? <ActivityIndicator color={colors[look.label]} /> : icon ? <Icon name={icon} color={look.label} /> : null}
+      <AppText variant="button" color={look.label} style={styles.label}>
         {label}
       </AppText>
     </Pressable>

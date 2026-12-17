@@ -8,7 +8,7 @@ type Props = { title: string; error: unknown; onRetry: () => void; retrying?: bo
 export function LoadError({ title, error, onRetry, retrying }: Props) {
   return (
     <Card tone="danger" title={title}>
-      <AppText>{errorMessage(error)}</AppText>
+      <AppText variant="small">{errorMessage(error)}</AppText>
       <Button label="Try again" variant="secondary" onPress={onRetry} busy={retrying} />
     </Card>
   );

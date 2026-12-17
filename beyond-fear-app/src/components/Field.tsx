@@ -1,5 +1,5 @@
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, space, tapHeight, text } from '@/theme';
+import { colors, fonts, radius, tapHeight, text } from '@/theme';
 import { AppText } from './AppText';
 
 type Props = TextInputProps & { label: string; hint?: string; error?: string };
@@ -16,7 +16,7 @@ export function Field({ label, hint, error, style, ...props }: Props) {
         {...props}
       />
       {error ? (
-        <AppText variant="small" color="danger" accessibilityLiveRegion="polite">
+        <AppText variant="small" color="dangerText" accessibilityLiveRegion="polite">
           {error}
         </AppText>
       ) : hint ? (
@@ -29,15 +29,16 @@ export function Field({ label, hint, error, style, ...props }: Props) {
 }
 
 const styles = StyleSheet.create({
-  field: { gap: space.xs },
+  field: { gap: 6 },
   input: {
     minHeight: tapHeight,
-    paddingHorizontal: space.md,
+    paddingHorizontal: 13,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.inputBorder,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     color: colors.text,
+    fontFamily: fonts.strong,
     fontSize: text.body.fontSize,
   },
   inputError: { borderColor: colors.danger },

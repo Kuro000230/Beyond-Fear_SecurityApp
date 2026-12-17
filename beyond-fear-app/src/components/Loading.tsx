@@ -6,7 +6,9 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
     <View style={styles.row} accessibilityLiveRegion="polite">
       <ActivityIndicator color={colors.primary} />
-      <AppText color="textMuted">{label}</AppText>
+      <AppText variant="small" color="textMuted">
+        {label}
+      </AppText>
     </View>
   );
 }

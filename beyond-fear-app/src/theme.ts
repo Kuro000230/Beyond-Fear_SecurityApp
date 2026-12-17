@@ -1,35 +1,57 @@
-/**
- * Every colour, size and space in the app comes from this file.
- * Temporary values: they will be replaced with the ones from the Figma design.
- */
+/** Every colour, font, size and space in the app comes from this file. It follows the approved design. */
 export const colors = {
-  background: '#FBF8FA',
+  background: '#FCFAFF',
   surface: '#FFFFFF',
-  border: '#DDD3DB',
-  text: '#2A1B28',
-  textMuted: '#6A5A67',
-  primary: '#7A2E6B',
+  border: '#EEE9F5',
+  /** Darker than in the design, so the edges of a box to type in are easy to see. */
+  inputBorder: '#CBBFDD',
+  text: '#211831',
+  textMuted: '#685D75',
+  primary: '#623BBB',
   onPrimary: '#FFFFFF',
-  primarySoft: '#F5E8F2',
-  safe: '#1E7A4C',
-  safeSoft: '#E5F4EB',
+  primarySoft: '#EEE6FC',
+  primaryLight: '#DCC8FB',
+  heroLight: '#7650B3',
+  heroDark: '#312151',
+  safe: '#1F6E50',
+  safeSoft: '#DDF2E8',
+  warm: '#8A3F2A',
+  warmSoft: '#FCE6D6',
   /** Red is only for SOS, alerts and errors, so it always means something. */
-  danger: '#C4212F',
+  danger: '#A72D4B',
   onDanger: '#FFFFFF',
-  dangerSoft: '#FCE9EA',
+  dangerText: '#852341',
+  dangerSoft: '#FBE4EA',
+  callLight: '#674785',
+  callDark: '#231938',
+  callText: '#EADFF8',
+  callButton: '#4B3565',
+  hangUp: '#B02C4C',
+  answer: '#147350',
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 
-export const radius = { md: 12, lg: 20, pill: 999 } as const;
+export const radius = { sm: 10, md: 13, lg: 18, xl: 24, pill: 999 } as const;
+
+/** Each weight is its own font file, so styles choose a font and never set fontWeight. */
+export const fonts = {
+  display: 'Manrope_600SemiBold',
+  displayBold: 'Manrope_700Bold',
+  regular: 'DMSans_400Regular',
+  strong: 'DMSans_600SemiBold',
+  bold: 'DMSans_700Bold',
+} as const;
 
 export const text = {
-  title: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
-  label: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
-  body: { fontSize: 16, lineHeight: 23, fontWeight: '400' },
-  small: { fontSize: 14, lineHeight: 20, fontWeight: '400' },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 36, letterSpacing: -0.9 },
+  heading: { fontFamily: fonts.display, fontSize: 19, lineHeight: 25, letterSpacing: -0.7 },
+  label: { fontFamily: fonts.strong, fontSize: 15, lineHeight: 21 },
+  button: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 21 },
+  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
+  small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
+  tag: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 16, letterSpacing: 1.2 },
 } as const;
 
 /** Large enough to tap with a shaking hand. */
-export const tapHeight = 52;
+export const tapHeight = 48;

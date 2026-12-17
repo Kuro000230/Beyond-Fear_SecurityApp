@@ -5,9 +5,9 @@ import { AppText } from './AppText';
 
 const tones = {
   plain: { background: 'surface', border: 'border', title: 'text' },
-  info: { background: 'primarySoft', border: 'primary', title: 'primary' },
-  safe: { background: 'safeSoft', border: 'safe', title: 'safe' },
-  danger: { background: 'dangerSoft', border: 'danger', title: 'danger' },
+  info: { background: 'primarySoft', border: 'primarySoft', title: 'text' },
+  safe: { background: 'safeSoft', border: 'safeSoft', title: 'safe' },
+  danger: { background: 'dangerSoft', border: 'dangerSoft', title: 'dangerText' },
 } as const;
 
 type Props = { title?: string; tone?: keyof typeof tones; children?: ReactNode };
@@ -25,11 +25,17 @@ export function Card({ title, tone = 'plain', children }: Props) {
           {title}
         </AppText>
       ) : null}
-      {typeof children === 'string' ? <AppText>{children}</AppText> : children}
+      {typeof children === 'string' ? (
+        <AppText variant="small" color={tone === 'plain' ? 'textMuted' : 'text'}>
+          {children}
+        </AppText>
+      ) : (
+        children
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: space.md, gap: space.sm, borderWidth: 1, borderRadius: radius.lg },
+  card: { padding: 14, gap: space.sm, borderWidth: 1, borderRadius: radius.lg },
 });

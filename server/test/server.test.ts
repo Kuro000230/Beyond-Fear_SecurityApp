@@ -36,7 +36,8 @@ test('health fails, without leaking details, when the database is unreachable', 
 
 test('unknown pages and broken JSON give a clean error', async () => {
   const app = createApp(db);
-  assert.equal((await request(app).get('/nothing-here')).status, 404);
+  // Signed-out visitors can't even learn which pages exist.
+  assert.equal((await request(app).get('/nothing-here')).status, 401);
   const broken = await request(app).post('/health').set('content-type', 'application/json').send('{oops');
   assert.equal(broken.status, 400);
   assert.equal(broken.body.error.code, 'invalid_input');

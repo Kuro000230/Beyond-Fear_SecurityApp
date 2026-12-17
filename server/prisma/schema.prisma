@@ -21,6 +21,7 @@ model User {
   trustedBy   TrustedContact[] @relation("linkedUser")
   journeys    Journey[]
   sosAlerts   SosAlert[]
+  sosReceived SosRecipient[]
   reports     SafetyReport[]
   reportFlags ReportFlag[]
 }
@@ -45,6 +46,8 @@ model TrustedContact {
   phone           String
   /// Set only when the contact enters the invite code in their own account.
   linkedUserId    String?   @db.Uuid
+  /// The owner can stop a contact getting SOS alerts without deleting them.
+  receivesSos     Boolean   @default(true)
   inviteCodeHash  String?   @unique
   inviteExpiresAt DateTime? @db.Timestamptz(3)
   createdAt       DateTime  @default(now()) @db.Timestamptz(3)
@@ -127,21 +130,25 @@ model SosAlert {
 }
 
 model SosRecipient {
-  id          String    @id @default(uuid()) @db.Uuid
-  sosId       String    @db.Uuid
+  id            String    @id @default(uuid()) @db.Uuid
+  sosId         String    @db.Uuid
   /// Name and phone are copied, so history survives if the contact is deleted.
-  contactId   String?   @db.Uuid
-  name        String
-  phone       String
+  contactId     String?   @db.Uuid
+  /// The account that got the alert in the app. Empty when the contact didn't use the app then.
+  alertedUserId String?   @db.Uuid
+  name          String
+  phone         String
   /// The SMS screen was opened. The app cannot know whether the text was sent.
-  smsOpenedAt DateTime? @db.Timestamptz(3)
-  seenAt      DateTime? @db.Timestamptz(3)
+  smsOpenedAt   DateTime? @db.Timestamptz(3)
+  seenAt        DateTime? @db.Timestamptz(3)
 
-  sos     SosAlert        @relation(fields: [sosId], references: [id], onDelete: Cascade)
-  contact TrustedContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  sos         SosAlert        @relation(fields: [sosId], references: [id], onDelete: Cascade)
+  contact     TrustedContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  alertedUser User?           @relation(fields: [alertedUserId], references: [id], onDelete: SetNull)
 
   @@unique([sosId, contactId])
   @@index([contactId])
+  @@index([alertedUserId])
 }
 
 enum ReportCategory {

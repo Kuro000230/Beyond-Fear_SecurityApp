@@ -1,6 +1,7 @@
 import { networkInterfaces } from 'node:os';
 import { createApp } from './app';
 import type { Db } from './db';
+import { forgetOldJourneys } from './lib/cleanup';
 
 /** This PC's addresses on the local network, so a phone can be pointed at one. */
 function lanAddresses() {
@@ -10,6 +11,8 @@ function lanAddresses() {
       .map((a) => ({ name, address: a.address })),
   );
 }
+
+const CLEANUP_EVERY_MS = 3_600_000;
 
 export function serve(db: Db, port: number) {
   const server = createApp(db).listen(port, '0.0.0.0', (error) => {
@@ -22,5 +25,10 @@ export function serve(db: Db, port: number) {
       console.log(`  ${name}: http://${address}:${port}`);
     }
   });
+  const cleanUp = () =>
+    forgetOldJourneys(db).catch((error) => console.error('Could not delete old journeys', error));
+  void cleanUp();
+  const timer = setInterval(cleanUp, CLEANUP_EVERY_MS);
+  server.on('close', () => clearInterval(timer));
   return server;
 }
