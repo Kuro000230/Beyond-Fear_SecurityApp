@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  /// Always stored in lower case.
+  email        String   @unique
+  phone        String
+  passwordHash String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  sessions    Session[]
+  contacts    TrustedContact[] @relation("owner")
+  trustedBy   TrustedContact[] @relation("linkedUser")
+  journeys    Journey[]
+  sosAlerts   SosAlert[]
+  reports     SafetyReport[]
+  reportFlags ReportFlag[]
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  /// The sign-in key itself is never stored, only its SHA-256 hash.
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model TrustedContact {
+  id              String    @id @default(uuid()) @db.Uuid
+  ownerId         String    @db.Uuid
+  name            String
+  phone           String
+  /// Set only when the contact enters the invite code in their own account.
+  linkedUserId    String?   @db.Uuid
+  inviteCodeHash  String?   @unique
+  inviteExpiresAt DateTime? @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+
+  owner      User             @relation("owner", fields: [ownerId], references: [id], onDelete: Cascade)
+  linkedUser User?            @relation("linkedUser", fields: [linkedUserId], references: [id], onDelete: SetNull)
+  journeys   JourneyContact[]
+  sosAlerts  SosRecipient[]
+
+  @@unique([ownerId, phone])
+  @@unique([ownerId, linkedUserId])
+  @@index([linkedUserId])
+}
+
+model Journey {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  /// Equals userId while the journey is open and null once it ends, so the
+  /// database itself allows only one open journey per user.
+  openForUserId String?   @unique @db.Uuid
+  destination   String
+  startedAt     DateTime  @default(now()) @db.Timestamptz(3)
+  endedAt       DateTime? @db.Timestamptz(3)
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contacts JourneyContact[]
+  points   LocationPoint[]
+
+  @@index([userId, startedAt])
+  @@index([endedAt])
+}
+
+/// Who may see a journey.
+model JourneyContact {
+  journeyId String @db.Uuid
+  contactId String @db.Uuid
+
+  journey Journey        @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  contact TrustedContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([journeyId, contactId])
+  @@index([contactId])
+}
+
+model LocationPoint {
+  id         String   @id @default(uuid()) @db.Uuid
+  journeyId  String   @db.Uuid
+  lat        Float
+  lng        Float
+  accuracy   Float?
+  recordedAt DateTime @db.Timestamptz(3)
+
+  journey Journey @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+
+  /// Also stops a retried upload from saving the same point twice.
+  @@unique([journeyId, recordedAt])
+}
+
+enum SosStatus {
+  ACTIVE
+  RESOLVED
+}
+
+model SosAlert {
+  /// Created by the phone, so retrying after lost signal never makes a second alert.
+  id         String    @id @db.Uuid
+  userId     String    @db.Uuid
+  status     SosStatus @default(ACTIVE)
+  lat        Float?
+  lng        Float?
+  accuracy   Float?
+  locationAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  resolvedAt DateTime? @db.Timestamptz(3)
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipients SosRecipient[]
+
+  @@index([userId, createdAt])
+}
+
+model SosRecipient {
+  id          String    @id @default(uuid()) @db.Uuid
+  sosId       String    @db.Uuid
+  /// Name and phone are copied, so history survives if the contact is deleted.
+  contactId   String?   @db.Uuid
+  name        String
+  phone       String
+  /// The SMS screen was opened. The app cannot know whether the text was sent.
+  smsOpenedAt DateTime? @db.Timestamptz(3)
+  seenAt      DateTime? @db.Timestamptz(3)
+
+  sos     SosAlert        @relation(fields: [sosId], references: [id], onDelete: Cascade)
+  contact TrustedContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@unique([sosId, contactId])
+  @@index([contactId])
+}
+
+enum ReportCategory {
+  POOR_LIGHTING
+  HARASSMENT
+  SUSPICIOUS_ACTIVITY
+  UNSAFE_STREET
+}
+
+model SafetyReport {
+  id        String         @id @default(uuid()) @db.Uuid
+  /// Never sent to other users.
+  authorId  String         @db.Uuid
+  category  ReportCategory
+  note      String?
+  lat       Float
+  lng       Float
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+  /// Set when enough different people have flagged the report.
+  hiddenAt  DateTime?      @db.Timestamptz(3)
+
+  author User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  flags  ReportFlag[]
+
+  @@index([lat, lng])
+  @@index([authorId])
+}
+
+model ReportFlag {
+  reportId  String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  report SafetyReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([reportId, userId])
+  @@index([userId])
+}

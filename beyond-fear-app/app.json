@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "beyond-fear-app",
+    "name": "Beyond Fear",
     "slug": "beyond-fear-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,6 +20,21 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-audio",
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Beyond Fear uses your location for SOS alerts, journeys you choose to share, and the safety map."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "scheme": "beyondfear",
+    "backgroundColor": "#FBF8FA"
   }
 }
