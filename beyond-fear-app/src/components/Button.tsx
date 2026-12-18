@@ -5,7 +5,7 @@ import { Icon, type IconName } from './Icon';
 
 const variants = {
   primary: { background: 'primary', label: 'onPrimary', border: 'primary' },
-  secondary: { background: 'surface', label: 'text', border: 'border' },
+  secondary: { background: 'surface', label: 'text', border: 'controlBorder' },
   danger: { background: 'danger', label: 'onDanger', border: 'danger' },
 } as const;
 
@@ -31,7 +31,7 @@ export function Button({ label, onPress, variant = 'primary', icon, disabled = f
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: colors[look.background], borderColor: colors[look.border] },
-        pressed && styles.pressed,
+        pressed && (variant === 'secondary' ? styles.pressedLight : styles.pressed),
         blocked && styles.blocked,
       ]}
     >
@@ -56,6 +56,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   pressed: { opacity: 0.8 },
+  pressedLight: { backgroundColor: colors.primarySoft },
   blocked: { opacity: 0.5 },
   label: { flexShrink: 1, textAlign: 'center' },
 });

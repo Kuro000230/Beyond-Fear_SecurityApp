@@ -1,27 +1,27 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
 import { LoadError } from '@/components/LoadError';
 import { LocationSetup } from '@/components/LocationSetup';
 import { Logo } from '@/components/Logo';
 import { Screen } from '@/components/Screen';
+import { SectionTitle } from '@/components/SectionTitle';
 import { useAlerts } from '@/features/alerts';
-import { useContacts } from '@/features/contacts';
-import { startFakeCall, useFakeCall } from '@/features/fake-call';
+import { DELAY_SECONDS, startFakeCall, useFakeCall } from '@/features/fake-call';
 import { useJourney, useSharedJourneys } from '@/features/journey';
 import { useServerStatus } from '@/features/server';
 import { useUser } from '@/features/session';
 import { useCurrentSos } from '@/features/sos';
 import { clock } from '@/lib/time';
-import { colors, fonts, radius, space } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 export default function Home() {
   const user = useUser();
   const server = useServerStatus();
-  const { data } = useContacts();
   const { data: shared } = useAlerts();
+  const now = useNow();
   const { pending, active } = useCurrentSos();
   const sosOn = Boolean(pending ?? active);
   const { data: mine } = useJourney();
@@ -40,7 +40,7 @@ export default function Home() {
         </View>
         <AppText variant="title">Hi, {user?.name}!</AppText>
         <AppText variant="small" color="textMuted">
-          Your safety companion is here.
+          {"Your personal safety, and we're together"}
         </AppText>
       </View>
 
@@ -48,15 +48,17 @@ export default function Home() {
         <LoadError title="Not connected" error={server.error} onRetry={server.refetch} retrying={server.isFetching} />
       ) : null}
 
-      {shared?.alerts.map((alert) => (
-        <Panel
-          key={alert.id}
-          title={alert.active ? `${alert.from.name} needs help` : `${alert.from.name} says they are safe`}
-          detail={alert.active ? `SOS sent at ${clock(alert.createdAt)}` : 'Their SOS has ended.'}
-          tone={alert.active ? 'strong' : 'safe'}
-          onPress={() => router.push({ pathname: '/alert/[id]', params: { id: alert.id } })}
-        />
-      ))}
+      {shared?.alerts
+        .filter((alert) => alert.active || recentlyEnded(alert.resolvedAt, now))
+        .map((alert) => (
+          <Panel
+            key={alert.id}
+            title={alert.active ? `${alert.from.name} needs help` : `${alert.from.name} says they are safe`}
+            detail={alert.active ? `SOS sent at ${clock(alert.createdAt)}` : 'Their SOS has ended.'}
+            tone={alert.active ? 'strong' : 'safe'}
+            onPress={() => router.push({ pathname: '/alert/[id]', params: { id: alert.id } })}
+          />
+        ))}
 
       {journeys?.journeys.map(({ id, from, destination, location }) => (
         <Panel
@@ -68,28 +70,14 @@ export default function Home() {
         />
       ))}
 
-      <View style={styles.glance}>
-        <View style={styles.glanceWords}>
-          <View style={styles.status} accessibilityLiveRegion="polite">
-            <View style={[styles.dot, { backgroundColor: colors[statusColor(server)] }]} />
-            <AppText color={statusColor(server)} style={styles.statusText}>
-              {server.error ? 'Not connected' : server.isPending ? 'Connecting…' : 'Connected'}
-            </AppText>
-          </View>
-          <AppText variant="heading">Safety at a glance</AppText>
-          <AppText variant="small" color="textMuted">
-            {data ? contactSummary(data.contacts) : 'Your trusted contacts will show here.'}
-          </AppText>
-        </View>
-        <ShieldPicture />
-      </View>
-
-      <Panel
-        title={sosOn ? 'Your SOS is on' : 'Emergency SOS'}
-        detail={sosOn ? 'See who was alerted, or end it.' : 'Alert your trusted contacts.'}
-        tone={sosOn ? 'strong' : 'sos'}
-        onPress={() => router.push(sosOn ? '/sos-active' : '/sos')}
-      />
+      {sosOn ? (
+        <Panel
+          title="Your SOS is on"
+          detail="See who was alerted, or end it."
+          tone="strong"
+          onPress={() => router.push('/sos-active')}
+        />
+      ) : null}
       {journey ? (
         <Panel
           title="Your journey is on"
@@ -100,12 +88,7 @@ export default function Home() {
       ) : null}
       <LocationSetup />
 
-      <View style={styles.quick}>
-        <AppText variant="heading">Quick actions</AppText>
-        <AppText variant="tag" color="primary">
-          SAFETY TOOLKIT
-        </AppText>
-      </View>
+      <SectionTitle>Quick actions</SectionTitle>
       <View style={styles.grid}>
         <QuickAction
           title="Trusted contacts"
@@ -125,7 +108,11 @@ export default function Home() {
           shortcut={
             callWaiting
               ? undefined
-              : { label: 'In 30 s', accessibilityLabel: 'Start a fake call in 30 seconds', onPress: startQuickCall }
+              : {
+                  label: `In ${DELAY_SECONDS} s`,
+                  accessibilityLabel: `Start a fake call in ${DELAY_SECONDS} seconds`,
+                  onPress: startQuickCall,
+                }
           }
         />
         <QuickAction
@@ -150,16 +137,15 @@ export default function Home() {
 }
 
 const tones = {
-  sos: { background: 'dangerSoft', text: 'dangerText', icon: 'alert-triangle', iconColor: 'dangerText' },
   /** Strong red means an SOS is on. */
   strong: { background: 'danger', text: 'onDanger', icon: 'alert-triangle', iconColor: 'dangerText' },
   safe: { background: 'safeSoft', text: 'safe', icon: 'check', iconColor: 'safe' },
-  journey: { background: 'primarySoft', text: 'primary', icon: 'map-pin', iconColor: 'primary' },
+  journey: { background: 'primaryTint', text: 'primary', icon: 'map-pin', iconColor: 'primary' },
 } as const;
 
 type PanelProps = { title: string; detail: string; tone: keyof typeof tones; onPress: () => void };
 
-/** The SOS button, and the alerts and journeys that are on right now. */
+/** Your own SOS while it is on, and the alerts and journeys that are on right now. */
 function Panel({ title, detail, tone, onPress }: PanelProps) {
   const { background, text: color, icon, iconColor } = tones[tone];
   return (
@@ -184,13 +170,20 @@ function Panel({ title, detail, tone, onPress }: PanelProps) {
   );
 }
 
-const statusColor = ({ error, isPending }: { error: unknown; isPending: boolean }) =>
-  error ? 'dangerText' : isPending ? 'textMuted' : 'safe';
+/** A finished SOS from someone else stays on Home this long, then the green panel goes away. */
+const ENDED_SHOWN_MS = 60_000;
 
-function contactSummary(contacts: { linked: boolean }[]) {
-  if (contacts.length === 0) return 'Add your first trusted contact.';
-  const linked = contacts.filter((contact) => contact.linked).length;
-  return `${linked} of ${contacts.length} trusted ${contacts.length === 1 ? 'contact' : 'contacts'} connected in the app`;
+const recentlyEnded = (resolvedAt: string | null, now: number) =>
+  resolvedAt !== null && now - new Date(resolvedAt).getTime() < ENDED_SHOWN_MS;
+
+/** The time now, updated every few seconds, so a panel can go away on its own. */
+function useNow() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
 }
 
 type ActionProps = {
@@ -231,7 +224,7 @@ function QuickAction({ title, detail, icon, color, background, onPress, shortcut
           onPress={shortcut.onPress}
           style={({ pressed }) => [styles.shortcut, pressed && styles.sosPressed]}
         >
-          <AppText color="onPrimary" style={styles.statusText}>
+          <AppText color="onPrimary" style={styles.shortcutText}>
             {shortcut.label}
           </AppText>
         </Pressable>
@@ -246,51 +239,9 @@ function startQuickCall() {
   Vibration.vibrate(40);
 }
 
-function ShieldPicture() {
-  return (
-    <Svg width={104} height={104} viewBox="0 0 112 112" fill="none" aria-hidden>
-      <Defs>
-        <LinearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#9A78E6" />
-          <Stop offset="1" stopColor={colors.primary} />
-        </LinearGradient>
-      </Defs>
-      <Circle cx="56" cy="56" r="56" fill="#E1D3FA" />
-      <Circle cx="56" cy="56" r="43" stroke="#C9B4F2" />
-      <Circle cx="56" cy="56" r="35" stroke="#C9B4F2" />
-      <Path d="M56 31l20 7v17c0 13-9 20-20 25-11-5-20-12-20-25V38z" fill="url(#shield)" />
-      <Path d="M49 56l5 5 9-11" stroke="#FFFFFF" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-      <Path d="M25 28v10M20 33h10M91 58v8M87 62h8" stroke="#8E6BD6" strokeWidth={1.4} />
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
   kicker: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   words: { flex: 1 },
-  glance: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    paddingLeft: 14,
-    paddingRight: space.sm,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
-  },
-  glanceWords: { flex: 1, gap: 2, paddingVertical: 14 },
-  status: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 6,
-    paddingHorizontal: 9,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-  },
-  statusText: { fontFamily: fonts.strong, fontSize: 12, lineHeight: 17 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
   sos: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -307,9 +258,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
-  quick: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { flexGrow: 1, flexBasis: '45%' },
+  shortcutText: { fontFamily: fonts.strong, fontSize: 12, lineHeight: 17 },
   shortcut: {
     position: 'absolute',
     top: 12,

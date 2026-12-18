@@ -1,15 +1,17 @@
 /** Every colour, font, size and space in the app comes from this file. It follows the approved design. */
 export const colors = {
-  background: '#FCFAFF',
+  background: '#EFE8FF',
   surface: '#FFFFFF',
   border: '#EEE9F5',
-  /** Darker than in the design, so the edges of a box to type in are easy to see. */
-  inputBorder: '#CBBFDD',
+  /** Darker than in the design, so the edges of things to type in or tap are easy to see. */
+  controlBorder: '#CBBFDD',
   text: '#211831',
   textMuted: '#685D75',
   primary: '#623BBB',
   onPrimary: '#FFFFFF',
   primarySoft: '#EEE6FC',
+  /** A soft purple that still shows on the purple page background, for notes and panels placed straight on it. */
+  primaryTint: '#E3D7FC',
   primaryLight: '#DCC8FB',
   heroLight: '#7650B3',
   heroDark: '#312151',

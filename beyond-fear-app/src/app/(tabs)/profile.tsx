@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   },
   person: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
   words: { flex: 1 },
-  row: { minHeight: tapHeight, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13 },
+  row: { minHeight: tapHeight, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 },
   pressed: { backgroundColor: colors.primarySoft },
-  line: { height: 1, marginHorizontal: 13, backgroundColor: colors.border },
+  line: { height: 1, marginHorizontal: 12, backgroundColor: colors.border },
 });

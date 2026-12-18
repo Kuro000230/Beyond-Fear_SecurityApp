@@ -15,6 +15,7 @@ import { Loading } from '@/components/Loading';
 import { LocationProblem } from '@/components/LocationProblem';
 import { Note } from '@/components/Note';
 import { Screen } from '@/components/Screen';
+import { SectionTitle } from '@/components/SectionTitle';
 import { useContacts } from '@/features/contacts';
 import {
   shareFromThisPhone,
@@ -109,7 +110,7 @@ function Setup() {
         error={tried && !destination.trim() ? 'Enter where you are going.' : undefined}
       />
 
-      <AppText variant="heading">Who can follow you?</AppText>
+      <SectionTitle>Who can follow you?</SectionTitle>
       {error && !data ? (
         <LoadError title="Your contacts didn't load" error={error} onRetry={refetch} retrying={isFetching} />
       ) : null}

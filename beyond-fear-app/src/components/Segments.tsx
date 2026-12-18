@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, tapHeight } from '@/theme';
+import { colors, radius, space, tapHeight } from '@/theme';
 import { AppText } from './AppText';
 
 type Props<Key extends string> = {
@@ -20,7 +20,7 @@ export function Segments<Key extends string>({ options, selected, onSelect }: Pr
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onSelect(key)}
-            style={[styles.option, on && styles.on]}
+            style={({ pressed }) => [styles.option, (on || pressed) && styles.on]}
           >
             <AppText variant="label" color={on ? 'primary' : 'textMuted'} style={styles.label}>
               {label}
@@ -35,11 +35,11 @@ export function Segments<Key extends string>({ options, selected, onSelect }: Pr
 const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
-    gap: 4,
-    padding: 4,
+    gap: space.xs,
+    padding: space.xs,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md + 4,
+    borderRadius: radius.md + space.xs,
     backgroundColor: colors.surface,
   },
   option: {

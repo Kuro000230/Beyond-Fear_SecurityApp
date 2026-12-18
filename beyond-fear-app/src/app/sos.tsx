@@ -11,7 +11,7 @@ import { useContacts } from '@/features/contacts';
 import { endFakeCall } from '@/features/fake-call';
 import { refreshLocation } from '@/features/location';
 import { startSos } from '@/features/sos';
-import { colors, fonts, radius } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 const SECONDS = 5;
 
@@ -94,7 +94,8 @@ function NobodyToAlert({ hasContacts }: { hasContacts: boolean }) {
 
 const styles = StyleSheet.create({
   box: {
-    height: 172,
+    minHeight: 172,
+    paddingVertical: space.md,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.xl,

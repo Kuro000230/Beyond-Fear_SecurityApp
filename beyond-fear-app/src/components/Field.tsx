@@ -1,10 +1,15 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useState } from 'react';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { colors, fonts, radius, tapHeight, text } from '@/theme';
 import { AppText } from './AppText';
+
+/** On iPhone this also colours the cursor, and the phone makes the marked area lighter by itself. */
+const selectionColor = Platform.OS === 'ios' ? colors.primary : colors.primaryLight;
 
 type Props = TextInputProps & { label: string; hint?: string; error?: string };
 
 export function Field({ label, hint, error, style, ...props }: Props) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <AppText variant="label">{label}</AppText>
@@ -12,7 +17,12 @@ export function Field({ label, hint, error, style, ...props }: Props) {
         accessibilityLabel={label}
         accessibilityHint={error ?? hint}
         placeholderTextColor={colors.textMuted}
-        style={[styles.input, error ? styles.inputError : null, style]}
+        cursorColor={colors.primary}
+        selectionHandleColor={colors.primary}
+        selectionColor={selectionColor}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={[styles.input, focused && styles.inputFocused, error ? styles.inputError : null, style]}
         {...props}
       />
       {error ? (
@@ -34,12 +44,13 @@ const styles = StyleSheet.create({
     minHeight: tapHeight,
     paddingHorizontal: 13,
     borderWidth: 1,
-    borderColor: colors.inputBorder,
+    borderColor: colors.controlBorder,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     color: colors.text,
     fontFamily: fonts.strong,
     fontSize: text.body.fontSize,
   },
+  inputFocused: { borderColor: colors.primary },
   inputError: { borderColor: colors.danger },
 });

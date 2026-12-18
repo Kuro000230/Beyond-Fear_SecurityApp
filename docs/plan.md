@@ -159,8 +159,8 @@ The team's 16 design screenshots decide the look: colours, fonts, buttons, cards
 four tabs. Parts of them were only a demo, so these changes were agreed:
 
 - No "DEMO" labels. SOS really alerts contacts, and shows who has seen the alert.
-- The fake call looks like a real call, from "Mom", after 30 seconds. The caller name can be
-  changed, but the photo in the design is left out. "In 30 s" on Home starts it with one tap.
+- The fake call looks like a real call, from "Mom", after 5 seconds. The caller name can be
+  changed, but the photo in the design is left out. "In 5 s" on Home starts it with one tap.
   It stops by itself after 40 seconds. Opening SOS cancels it, and an SOS alert from someone
   else waits until the call ends.
 - Sign-up keeps the phone number.

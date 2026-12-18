@@ -13,6 +13,7 @@ import { LoadError } from '@/components/LoadError';
 import { Loading } from '@/components/Loading';
 import { Note } from '@/components/Note';
 import { Screen } from '@/components/Screen';
+import { SectionTitle } from '@/components/SectionTitle';
 import { categories, useDeleteReport, useFlagReport, useReports, type Category, type Report } from '@/features/reports';
 import { errorMessage } from '@/lib/api';
 import { away, metresBetween } from '@/lib/distance';
@@ -61,7 +62,7 @@ export default function Community() {
 
       {reading ? (
         <>
-          <AppText variant="heading">Safety reports near you</AppText>
+          <SectionTitle>Safety reports near you</SectionTitle>
           <Chips options={filters} selected={filter} onSelect={setFilter} />
           {error ? (
             <LoadError

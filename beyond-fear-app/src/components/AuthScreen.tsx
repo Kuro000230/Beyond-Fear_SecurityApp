@@ -49,7 +49,11 @@ export function AuthScreen({ title, subtitle, children, other }: Props) {
                 <AppText variant="small" color="textMuted">
                   {other.question}
                 </AppText>
-                <Pressable accessibilityRole="link" onPress={() => router.replace(other.href)} style={styles.link}>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => router.replace(other.href)}
+                  style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+                >
                   <AppText variant="button" color="primary" style={styles.linkText}>
                     {other.label}
                   </AppText>
@@ -66,6 +70,7 @@ export function AuthScreen({ title, subtitle, children, other }: Props) {
   );
 }
 
+/** The shield stays on the right, so it never runs through the words, also on a small phone. */
 function HeroPicture() {
   return (
     <Svg
@@ -73,33 +78,35 @@ function HeroPicture() {
       width="100%"
       height="100%"
       viewBox="0 0 358 150"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="xMaxYMid slice"
       fill="none"
       aria-hidden
     >
       <Defs>
-        <RadialGradient id="glow" cx="179" cy="75" r="172" gradientUnits="userSpaceOnUse">
+        <RadialGradient id="glow" cx="308" cy="66" r="172" gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor={colors.heroLight} />
           <Stop offset="1" stopColor={colors.heroDark} />
         </RadialGradient>
       </Defs>
       <Rect x="-200" y="-100" width="758" height="350" fill="url(#glow)" />
-      <G stroke={colors.primaryLight} strokeOpacity={0.2}>
-        <Circle cx="179" cy="62" r="66" />
-        <Circle cx="179" cy="62" r="95" />
-        <Circle cx="179" cy="62" r="130" />
-        <Ellipse cx="179" cy="75" rx="158" ry="48" transform="rotate(-24 179 75)" />
+      <G transform="translate(308 66) scale(0.75) translate(-179 -62)">
+        <G stroke={colors.primaryLight} strokeOpacity={0.2}>
+          <Circle cx="179" cy="62" r="66" />
+          <Circle cx="179" cy="62" r="95" />
+          <Circle cx="179" cy="62" r="130" />
+          <Ellipse cx="179" cy="75" rx="158" ry="48" transform="rotate(-24 179 75)" />
+        </G>
+        <Path
+          d="M179 18l37 13v34c0 24-16 37-37 45-21-8-37-21-37-45V31z"
+          fill="#8A66CF"
+          fillOpacity={0.38}
+          stroke="#B59BE8"
+          strokeWidth={1.5}
+        />
+        <Path d="M164 61l12 11 19-22" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       </G>
-      <Path
-        d="M179 18l37 13v34c0 24-16 37-37 45-21-8-37-21-37-45V31z"
-        fill="#8A66CF"
-        fillOpacity={0.38}
-        stroke="#B59BE8"
-        strokeWidth={1.5}
-      />
-      <Path d="M164 61l12 11 19-22" stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       <Circle cx="265" cy="20" r="3.5" fill={colors.primaryLight} />
-      <Path d="M262 102v12M256 108h12" stroke={colors.primaryLight} strokeOpacity={0.65} strokeWidth={1.5} />
+      <Path d="M338 114v12M332 120h12" stroke={colors.primaryLight} strokeOpacity={0.65} strokeWidth={1.5} />
     </Svg>
   );
 }
@@ -124,6 +131,7 @@ const styles = StyleSheet.create({
   },
   other: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm },
   link: { minHeight: tapHeight, justifyContent: 'center' },
+  pressed: { opacity: 0.7 },
   linkText: { textDecorationLine: 'underline' },
   warning: { paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border },
 });

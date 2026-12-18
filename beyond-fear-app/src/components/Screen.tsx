@@ -34,7 +34,11 @@ export function Screen({ kind = 'tab', title, subtitle, bar, children, footer }:
         behavior="padding"
         keyboardVerticalOffset={kind === 'page' ? headerHeight : 0}
       >
-        <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          style={styles.fill}
+          contentContainerStyle={[styles.content, kind === 'tab' && styles.aboveSos]}
+          keyboardShouldPersistTaps="handled"
+        >
           {title ? (
             <View style={styles.heading}>
               <AppText variant="title">{title}</AppText>
@@ -66,6 +70,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   content: { padding: space.md, gap: 14 },
+  /** The round SOS button reaches above the tab bar, so the end of a tab screen stays clear of it. */
+  aboveSos: { paddingBottom: space.md + 48 },
   heading: { gap: 2 },
   footer: { padding: space.md, gap: space.sm },
 });

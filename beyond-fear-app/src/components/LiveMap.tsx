@@ -71,8 +71,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: 24,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.primaryTint,
     borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.primaryTint,
   },
 });

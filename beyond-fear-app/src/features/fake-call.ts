@@ -6,7 +6,7 @@ import { AppState, LogBox } from 'react-native';
 import { create } from 'zustand';
 import { useSession } from './session';
 
-export const DELAY_SECONDS = 30;
+export const DELAY_SECONDS = 5;
 /** A call nobody answers stops by itself, like a real one. */
 const RING_MS = 40_000;
 const NOTIFICATION = 'fake-call';

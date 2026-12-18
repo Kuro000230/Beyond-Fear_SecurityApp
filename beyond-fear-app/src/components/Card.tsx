@@ -5,7 +5,7 @@ import { AppText } from './AppText';
 
 const tones = {
   plain: { background: 'surface', border: 'border', title: 'text' },
-  info: { background: 'primarySoft', border: 'primarySoft', title: 'text' },
+  info: { background: 'primaryTint', border: 'primaryTint', title: 'text' },
   safe: { background: 'safeSoft', border: 'safeSoft', title: 'safe' },
   danger: { background: 'dangerSoft', border: 'dangerSoft', title: 'dangerText' },
 } as const;

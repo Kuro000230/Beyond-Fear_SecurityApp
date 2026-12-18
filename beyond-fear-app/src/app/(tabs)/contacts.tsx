@@ -90,9 +90,9 @@ function SosSwitch({ contact }: { contact: Contact }) {
         value={on}
         disabled={isPending}
         onValueChange={change}
-        trackColor={{ false: colors.inputBorder, true: colors.primary }}
+        trackColor={{ false: colors.controlBorder, true: colors.primary }}
         thumbColor={colors.surface}
-        ios_backgroundColor={colors.inputBorder}
+        ios_backgroundColor={colors.controlBorder}
       />
     </View>
   );

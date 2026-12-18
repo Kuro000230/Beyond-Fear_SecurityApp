@@ -16,6 +16,6 @@ export function Note({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
-  note: { flexDirection: 'row', gap: 9, padding: 12, borderRadius: radius.md, backgroundColor: colors.primarySoft },
+  note: { flexDirection: 'row', gap: 9, padding: 12, borderRadius: radius.md, backgroundColor: colors.primaryTint },
   words: { flex: 1 },
 });

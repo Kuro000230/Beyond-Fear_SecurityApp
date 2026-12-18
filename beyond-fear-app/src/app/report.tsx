@@ -13,6 +13,7 @@ import { FormError } from '@/components/FormError';
 import { around, MapBox, toCoordinate } from '@/components/LiveMap';
 import { Note } from '@/components/Note';
 import { Screen } from '@/components/Screen';
+import { SectionTitle } from '@/components/SectionTitle';
 import { categories, useAddReport, type Category } from '@/features/reports';
 import { colors } from '@/theme';
 
@@ -50,11 +51,11 @@ export default function NewReport() {
     >
       <Note>In danger now? Use SOS, or call your local emergency number. A report does not send help.</Note>
 
-      <AppText variant="heading">What is the problem?</AppText>
+      <SectionTitle>What is the problem?</SectionTitle>
       <Chips options={categories} selected={category} onSelect={setCategory} />
       {tried && !category ? <Card tone="danger">Choose what the problem is.</Card> : null}
 
-      <AppText variant="heading">Where is it?</AppText>
+      <SectionTitle>Where is it?</SectionTitle>
       {finder.reading && place ? (
         <>
           <MapBox>
